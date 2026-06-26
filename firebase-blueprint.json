@@ -1,0 +1,44 @@
+{
+  "collections": [
+    {
+      "name": "photos",
+      "path": "photos/{photoId}",
+      "rules": [
+        {
+          "type": "read",
+          "condition": "true"
+        },
+        {
+          "type": "create",
+          "condition": "request.auth != null && request.resource.data.keys().hasAll(['url', 'uploadedBy', 'createdAt'])"
+        },
+        {
+          "type": "update",
+          "condition": "request.auth != null"
+        },
+        {
+          "type": "delete",
+          "condition": "request.auth != null && resource.data.uploadedBy == request.auth.uid"
+        }
+      ]
+    },
+    {
+      "name": "comments",
+      "path": "comments/{commentId}",
+      "rules": [
+        {
+          "type": "read",
+          "condition": "true"
+        },
+        {
+          "type": "create",
+          "condition": "request.auth != null && request.resource.data.keys().hasAll(['photoId', 'text', 'author', 'createdAt'])"
+        },
+        {
+          "type": "delete",
+          "condition": "request.auth != null && resource.data.author == request.auth.uid"
+        }
+      ]
+    }
+  ]
+}

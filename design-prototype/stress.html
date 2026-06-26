@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>回忆书架压力测试</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #211b18;
+        --muted: #74685f;
+        --paper: #f7f1e8;
+        --panel: #fffaf2;
+        --line: #ded3c4;
+        --dark: #151210;
+        --accent: #a1482d;
+        --shadow: 0 22px 62px rgba(34, 25, 18, 0.13);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at 18% 0%, rgba(255, 255, 255, 0.82), transparent 34rem),
+          linear-gradient(135deg, var(--paper), #efe2d1);
+        color: var(--ink);
+        font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      }
+
+      button {
+        font: inherit;
+      }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        padding: 20px clamp(18px, 4vw, 52px);
+        border-bottom: 1px solid var(--line);
+        background: color-mix(in oklch, var(--paper) 88%, white);
+        backdrop-filter: blur(20px);
+      }
+
+      .brand {
+        display: grid;
+        gap: 4px;
+      }
+
+      .brand strong {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(25px, 3vw, 38px);
+        line-height: 1;
+      }
+
+      .brand span,
+      .metric span,
+      .caption {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: flex-end;
+      }
+
+      .pill {
+        min-height: 40px;
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 0 14px;
+        background: var(--panel);
+        color: var(--ink);
+        text-decoration: none;
+      }
+
+      main {
+        width: min(100%, 1540px);
+        margin: 0 auto;
+        padding: clamp(20px, 4vw, 52px);
+      }
+
+      .summary {
+        display: grid;
+        grid-template-columns: minmax(260px, 1fr) auto;
+        gap: 24px;
+        align-items: end;
+        margin-bottom: 30px;
+      }
+
+      h1,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        max-width: 840px;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(42px, 6vw, 82px);
+        line-height: 0.92;
+        font-weight: 500;
+      }
+
+      .summary p {
+        max-width: 660px;
+        margin-top: 14px;
+        color: var(--muted);
+        line-height: 1.75;
+      }
+
+      .metrics {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+
+      .metric {
+        min-width: 118px;
+        padding: 14px 16px;
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+        text-align: right;
+      }
+
+      .metric strong {
+        display: block;
+        font-size: 30px;
+        line-height: 1;
+      }
+
+      .library {
+        display: grid;
+        gap: 28px;
+      }
+
+      .shelf {
+        position: relative;
+        min-height: 382px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 14px 8px;
+        padding: 42px clamp(14px, 3vw, 34px) 70px;
+        border: 1px solid var(--line);
+        background:
+          linear-gradient(180deg, rgba(255, 250, 242, 0.72), rgba(239, 229, 215, 0.84)),
+          radial-gradient(circle at 50% 16%, rgba(255, 255, 255, 0.66), transparent 32rem);
+        box-shadow: var(--shadow);
+      }
+
+      .shelf::after {
+        content: "";
+        position: absolute;
+        left: clamp(18px, 4vw, 56px);
+        right: clamp(18px, 4vw, 56px);
+        bottom: 40px;
+        height: 24px;
+        border-radius: 3px;
+        background:
+          linear-gradient(180deg, rgba(112, 73, 42, 0.92), rgba(63, 39, 24, 0.96)),
+          repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 26px);
+        box-shadow: inset 0 3px 10px rgba(255, 255, 255, 0.13), 0 16px 36px rgba(56, 34, 20, 0.2);
+      }
+
+      .book {
+        --book: #4c3126;
+        --gold: #d8b475;
+        position: relative;
+        z-index: 1;
+        width: clamp(50px, 5vw, 72px);
+        height: var(--height);
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.34);
+        border-radius: 16px 22px 22px 16px;
+        background:
+          linear-gradient(90deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.07) 18%, rgba(255, 255, 255, 0.26) 52%, rgba(0, 0, 0, 0.12)),
+          color-mix(in oklch, var(--book) 70%, transparent);
+        color: #fff8e6;
+        box-shadow:
+          10px 18px 34px rgba(38, 24, 14, 0.16),
+          inset 1px 0 0 rgba(255, 255, 255, 0.55),
+          inset -10px 0 24px rgba(0, 0, 0, 0.12);
+        backdrop-filter: blur(18px) saturate(150%);
+        cursor: pointer;
+        transform: rotate(var(--tilt));
+        transition: transform 260ms ease, box-shadow 260ms ease;
+      }
+
+      .book::before {
+        content: "";
+        position: absolute;
+        inset: 1px;
+        border-radius: 15px 21px 21px 15px;
+        background:
+          linear-gradient(135deg, rgba(255, 255, 255, 0.5), transparent 32%),
+          radial-gradient(circle at 50% 8%, rgba(255, 255, 255, 0.22), transparent 36%);
+        pointer-events: none;
+      }
+
+      .book:hover,
+      .book:focus-visible {
+        transform: translateY(-18px) rotate(-1deg);
+        outline: none;
+      }
+
+      .book i {
+        position: absolute;
+        inset: 0;
+        background-size: cover;
+        background-position: center;
+        opacity: 0.12;
+        mix-blend-mode: overlay;
+        filter: blur(2px) saturate(0.8);
+      }
+
+      .book span {
+        position: absolute;
+        inset: 34px 0 46px;
+        display: grid;
+        place-items: center;
+        writing-mode: vertical-rl;
+        font-family: Georgia, "Microsoft YaHei", serif;
+        font-size: 15px;
+        letter-spacing: 0.08em;
+        text-shadow: 0 1px 8px rgba(0, 0, 0, 0.24);
+      }
+
+      .book small {
+        position: absolute;
+        left: 50%;
+        bottom: 18px;
+        color: var(--gold);
+        font-size: 10px;
+        font-weight: 800;
+        transform: translateX(-50%);
+      }
+
+      .viewer {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        display: none;
+        place-items: center;
+        padding: clamp(16px, 3vw, 44px);
+        background: rgba(18, 15, 13, 0.78);
+        backdrop-filter: blur(18px);
+      }
+
+      .viewer.active {
+        display: grid;
+      }
+
+      .open-book {
+        position: relative;
+        width: min(100%, 980px);
+        aspect-ratio: 1.55;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        perspective: 1600px;
+      }
+
+      .cover {
+        position: absolute;
+        inset: 0 50% 0 0;
+        z-index: 3;
+        transform-origin: right center;
+        animation: openCover 1.05s cubic-bezier(.2, .78, .22, 1) forwards;
+        display: grid;
+        align-content: space-between;
+        padding: clamp(24px, 4vw, 42px);
+        border-radius: 24px 8px 8px 24px;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        background:
+          linear-gradient(90deg, rgba(255, 255, 255, 0.24), transparent 18%, rgba(255, 255, 255, 0.18)),
+          rgba(76, 49, 38, 0.72);
+        backdrop-filter: blur(18px) saturate(145%);
+        backface-visibility: hidden;
+        color: #fff8e6;
+      }
+
+      .page {
+        position: relative;
+        overflow: hidden;
+        display: grid;
+        place-items: center;
+        padding: clamp(16px, 2.2vw, 26px);
+        background: #fffaf2;
+        border: 1px solid var(--line);
+      }
+
+      .page img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        background: white;
+        box-shadow: 0 18px 42px rgba(35, 24, 15, 0.18);
+      }
+
+      .close {
+        position: fixed;
+        top: 18px;
+        right: 18px;
+        z-index: 21;
+        min-width: 44px;
+        min-height: 44px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: rgba(255, 250, 242, 0.92);
+        color: var(--ink);
+        cursor: pointer;
+      }
+
+      @keyframes openCover {
+        to {
+          transform: rotateY(-176deg);
+        }
+      }
+
+      @media (max-width: 900px) {
+        .topbar,
+        .summary {
+          display: grid;
+          grid-template-columns: 1fr;
+        }
+
+        .actions,
+        .metrics {
+          justify-content: start;
+        }
+
+        .shelf {
+          min-height: 348px;
+          padding: 32px 14px 62px;
+        }
+
+        .book {
+          width: clamp(44px, 10.5vw, 62px);
+        }
+
+        .open-book {
+          aspect-ratio: 0.78;
+          grid-template-columns: 1fr;
+        }
+
+        .cover {
+          inset: 0;
+          display: none;
+        }
+
+        .page:first-of-type {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <strong>回忆书架压力测试</strong>
+        <span>120 本书 · 多层书架 · 点击展开照片</span>
+      </div>
+      <div class="actions">
+        <a class="pill" href="./index.html">返回原型</a>
+        <span class="pill">本地预览图循环复用</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="summary">
+        <div>
+          <h1>很多照片时，仍然只看到一层层书脊</h1>
+          <p>
+            这个页面故意生成 120 本回忆书，用来检查书架密度、换行、点击目标和展开动画。
+            照片不在列表中完整出现，只在打开书之后显现。
+          </p>
+        </div>
+        <div class="metrics" aria-label="压力测试指标">
+          <div class="metric"><span>书本总数</span><strong>120</strong></div>
+          <div class="metric"><span>每层上限</span><strong>18</strong></div>
+          <div class="metric"><span>预览照片</span><strong>16</strong></div>
+        </div>
+      </section>
+
+      <section class="library" id="library" aria-label="120 本回忆书压力测试"></section>
+      <p class="caption" style="margin-top: 18px">压力测试只使用 assets/prototype-photos 中的压缩副本，不读取或修改原图。</p>
+    </main>
+
+    <div class="viewer" id="viewer" aria-modal="true" role="dialog">
+      <button class="close" id="close" type="button" aria-label="关闭">×</button>
+      <div class="open-book">
+        <div class="cover"><strong id="coverTitle">第 1 本</strong><small>回忆书</small></div>
+        <div class="page"><strong id="pageTitle">回忆内页</strong></div>
+        <div class="page"><img id="viewerPhoto" src="../assets/prototype-photos/photo-01.jpg" alt="" /></div>
+      </div>
+    </div>
+
+    <script>
+      const count = 120;
+      const perShelf = 18;
+      const heights = [236, 284, 218, 262, 248, 306, 230, 272, 252, 292];
+      const tilts = [-1.5, 0.5, -0.5, 1.2, 0, -1, 0.8];
+      const colors = ["#4c3126", "#1f3f46", "#6d5743", "#7b3f2f", "#2e4635", "#51405a", "#8a623a", "#263248"];
+      const accents = ["#d8b475", "#b8d5d1", "#dbc7a2", "#e0a083", "#bdd1a8", "#ccb8d8", "#e3c17c", "#bcc8dd"];
+      const titles = ["清晨路口", "欢迎牌前", "路上的一餐", "午后街景", "晚风之后", "抵达之前", "校门旁边", "车窗光影"];
+      const library = document.getElementById("library");
+
+      for (let shelfIndex = 0; shelfIndex < Math.ceil(count / perShelf); shelfIndex += 1) {
+        const shelf = document.createElement("div");
+        shelf.className = "shelf";
+        library.appendChild(shelf);
+
+        for (let item = 0; item < perShelf; item += 1) {
+          const index = shelfIndex * perShelf + item;
+          if (index >= count) break;
+
+          const photoIndex = (index % 16) + 1;
+          const photo = `../assets/prototype-photos/photo-${String(photoIndex).padStart(2, "0")}.jpg`;
+          const title = `${titles[index % titles.length]} ${String(index + 1).padStart(3, "0")}`;
+          const book = document.createElement("button");
+          book.type = "button";
+          book.className = "book";
+          book.dataset.photo = photo;
+          book.dataset.title = title;
+          book.style.setProperty("--height", `${heights[index % heights.length]}px`);
+          book.style.setProperty("--tilt", `${tilts[index % tilts.length]}deg`);
+          book.style.setProperty("--book", colors[index % colors.length]);
+          book.style.setProperty("--gold", accents[index % accents.length]);
+          book.innerHTML = `<i style="background-image:url('${photo}')"></i><span>${title}</span><small>2023</small>`;
+          shelf.appendChild(book);
+        }
+      }
+
+      const viewer = document.getElementById("viewer");
+      const viewerPhoto = document.getElementById("viewerPhoto");
+      const coverTitle = document.getElementById("coverTitle");
+      const pageTitle = document.getElementById("pageTitle");
+
+      library.addEventListener("click", (event) => {
+        const book = event.target.closest(".book");
+        if (!book) return;
+        viewer.classList.remove("active");
+        viewerPhoto.src = book.dataset.photo;
+        coverTitle.textContent = book.dataset.title;
+        pageTitle.textContent = book.dataset.title;
+        void viewer.offsetWidth;
+        viewer.classList.add("active");
+      });
+
+      document.getElementById("close").addEventListener("click", () => {
+        viewer.classList.remove("active");
+      });
+
+      viewer.addEventListener("click", (event) => {
+        if (event.target === viewer) {
+          viewer.classList.remove("active");
+        }
+      });
+    </script>
+  </body>
+</html>

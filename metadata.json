@@ -1,0 +1,6 @@
+{
+  "name": "我们的回忆",
+  "description": "一个共同收藏照片回忆的相册墙，用户可以上传照片，添加时间和地点标签，并把它们整理在书架式时间线上。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
